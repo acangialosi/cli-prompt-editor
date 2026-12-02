@@ -26,6 +26,7 @@ public sealed class EditorForm : Form
     private readonly Func<IDataObject?> readClipboard;
     private readonly Func<string, CancellationToken, Task<string>> refine;
     private readonly Action<string> showError;
+    private readonly Action<RichTextBox> checkSpelling;
     private readonly ToolStripButton refineButton = new("Refine") { ToolTipText = RefineTooltip };
     private readonly List<ToolStripItem> lockedWhileRefining = [];
     private CancellationTokenSource? refinement;
@@ -50,11 +51,18 @@ public sealed class EditorForm : Form
     }
 
     internal EditorForm(PromptDocument document, ImageAttachments attachments, Func<IDataObject?> readClipboard,
-        Func<string, CancellationToken, Task<string>>? refine = null, Action<string>? showError = null)
+        Func<string, CancellationToken, Task<string>>? refine = null, Action<string>? showError = null,
+        Action<RichTextBox>? checkSpelling = null)
     {
         this.document = document;
         this.attachments = attachments;
         this.readClipboard = readClipboard;
+        this.checkSpelling = checkSpelling ?? (target =>
+        {
+            using var service = new WindowsSpellingService();
+            using var dialog = new SpellingForm(target, service);
+            dialog.ShowDialog(this);
+        });
         this.refine = refine ?? PromptRefiner.RefineAsync;
         this.showError = showError ?? (message => MessageBox.Show(this, message + "\n\nThe prompt was not changed.",
             "Cannot refine prompt", MessageBoxButtons.OK, MessageBoxIcon.Error));
@@ -178,6 +186,13 @@ public sealed class EditorForm : Form
         markdown.Click += (_, _) => SetMode(false);
         actions.Items.Add(richText);
         actions.Items.Add(markdown);
+        var spelling = new ToolStripButton("Spelling")
+        {
+            AccessibleName = "Check spelling", ToolTipText = "Check spelling locally with Windows (F7)"
+        };
+        spelling.Click += (_, _) => CheckSpelling();
+        actions.Items.Add(spelling);
+        lockedWhileRefining.Add(spelling);
         actions.Items.Add(new ToolStripSeparator());
         refineButton.AccessibleName = "Refine with Copilot";
         refineButton.Click += (_, _) => Refine();
@@ -311,6 +326,7 @@ public sealed class EditorForm : Form
             ResetEscape();
         if (keyData == (Keys.Control | Keys.Enter)) { AcceptPrompt(); return true; }
         if (keyData == (Keys.Control | Keys.Shift | Keys.R)) { Refine(); return true; }
+        if (keyData == Keys.F7) { CheckSpelling(); return true; }
         if (keyData == Keys.Escape)
         {
             if ((msg.LParam.ToInt64() & (1L << 30)) != 0)
@@ -372,6 +388,23 @@ public sealed class EditorForm : Form
             case Keys.Control | Keys.D0: editor.ZoomFactor = 1; return true;
         }
         return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    private void CheckSpelling()
+    {
+        if (refinement is not null)
+            return;
+        ResetEscape();
+        try
+        {
+            checkSpelling(editor);
+        }
+        catch (Exception error) when (error is COMException or NotSupportedException)
+        {
+            MessageBox.Show(this, error.Message, "Cannot check spelling",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        editor.Focus();
     }
 
     private static void AddButton(ToolStrip strip, string text, string tooltip, Action action)
