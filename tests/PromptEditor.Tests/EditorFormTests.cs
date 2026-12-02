@@ -6,6 +6,7 @@ using Xunit;
 
 namespace PromptEditor.Tests;
 
+[Collection("Windows UI")]
 public sealed class EditorFormTests
 {
     [Fact]

@@ -3,6 +3,8 @@ using Xunit;
 
 namespace PromptEditor.Tests;
 
+// WinForms tests share process-wide framework state and the Windows desktop.
+[Collection("Windows UI")]
 public sealed class SpellingTests
 {
     [Fact]
