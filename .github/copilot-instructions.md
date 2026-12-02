@@ -91,10 +91,17 @@ Leave such pull requests unmerged and ask the maintainer to confirm.
   checks.
 - Mock or inject refinement; tests must never start Copilot. Do not invoke real
   Copilot refinement to validate a change.
-- Do not run `scripts/Install.ps1`, and do not set or alter `COPILOT_EDITOR`,
-  `VISUAL`, or `EDITOR`.
-- Do not overwrite an installed app in `%LOCALAPPDATA%\PromptEditor`; publish to
+- On any branch other than `main`, or in a detached checkout, do not run
+  `scripts/Install.ps1`, change editor environment variables, or overwrite an
+  installed app in `%LOCALAPPDATA%\PromptEditor`. Publish validation builds to
   `artifacts\` or another repository-local folder instead.
+- Local installation is allowed only when the user explicitly requests it and
+  the checkout is on a clean `main`, up to date with `origin/main`. In that case,
+  agents may run `scripts/Install.ps1` and replace the installed app. Use
+  `-ConfigureCopilot` to change `COPILOT_EDITOR` only when the user also requests
+  Copilot configuration. Never change `VISUAL` or `EDITOR`.
+- Building, testing, publishing validation artifacts, or merging a pull request
+  must not install the app as a side effect, even on `main`.
 - Do not read real Copilot session state or conversation history
   (`%USERPROFILE%\.copilot\session-state`); use synthetic `events.jsonl`
   fixtures in temporary directories.
