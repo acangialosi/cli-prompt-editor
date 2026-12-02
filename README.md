@@ -8,6 +8,7 @@ No browser, Electron, account, telemetry, or file-management UI, and no network 
 
 - Resizable editing area that opens in **Rich Text**, with a **Markdown** switch for editing the source. Both views edit the same Markdown document.
 - Word wrap, plain-text paste, undo/redo, find, zoom, word/character counts, and an approximate token count.
+- **Spelling (F7)** reviews the whole draft locally using the Windows spelling dictionary for your current regional language. Choose a suggestion or type a replacement, **Change**, or **Ignore once**. Code, link destinations, URLs, and image references are skipped in both views. There is no automatic correction or live underlining. Corrections support undo and are saved only on Submit Prompt. If the dictionary is missing, install the language's **Basic typing** feature in Windows Settings.
 - Paste image files copied from Explorer or screenshots copied by Snipping Tool / Print Screen. Copilot file references appear at the cursor, with a thumbnail strip for reviewing and removing images.
 - Centered, Notepad-style Markdown controls for headings, lists, bold, italic, links, quotes, inline code, and fenced code blocks, with spacious icon buttons and tooltips. **Lists** includes bullets, numbered lists, and checklists. Undo, redo, find, wrap, and zoom sit in a compact second row.
 - **Enter inserts a newline.** **Submit Prompt (Ctrl+Enter)** returns your edits to Copilot; it does **not** send the prompt to the model.
@@ -88,6 +89,7 @@ Copilot checks `COPILOT_EDITOR`, `VISUAL`, then `EDITOR`. Using `COPILOT_EDITOR`
 | Ctrl+E / Ctrl+Shift+K | Inline code / fenced code block |
 | Ctrl+K | Insert link and select destination |
 | Ctrl+F / F3 | Find / next match (wraps around) |
+| F7 | Check spelling locally with Windows |
 | Ctrl+Z / Ctrl+Y | Undo / redo |
 | Ctrl+V / Shift+Insert | Paste images or plain text |
 | Ctrl+Shift+V | Paste plain text only |

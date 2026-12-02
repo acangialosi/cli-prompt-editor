@@ -832,6 +832,32 @@ public sealed class EditorFormTests
     private static ToolStripButton RefineButton(EditorForm form) =>
         UtilityToolbar(form).Items.OfType<ToolStripButton>().Single(item => item.AccessibleName == "Refine with Copilot");
 
+    [Fact]
+    public void SpellingButtonAndF7AreLocalAndBlockedWhileRefining() => OnUiThread(() =>
+    {
+        var calls = 0;
+        WithEditor("synthetic draft", (form, editor, path) =>
+        {
+            var button = UtilityToolbar(form).Items.OfType<ToolStripButton>()
+                .Single(item => item.AccessibleName == "Check spelling");
+            button.PerformClick();
+            Assert.True(Command(form, Keys.F7));
+            Assert.Equal(2, calls);
+            Assert.Equal("synthetic draft", File.ReadAllText(path));
+            Command(form, Keys.Control | Keys.Shift | Keys.R);
+            Assert.False(button.Enabled);
+            Command(form, Keys.F7);
+            Assert.Equal(2, calls);
+            Command(form, Keys.Escape);
+            PumpUntil(() => !editor.ReadOnly);
+            Assert.True(button.Enabled);
+        }, refine: async (_, cancellation) =>
+        {
+            await Task.Delay(Timeout.Infinite, cancellation);
+            return "never";
+        }, checkSpelling: _ => calls++);
+    });
+
     private static string Notice(EditorForm form) =>
         ((Label)typeof(EditorForm).GetField("notice", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(form)!)
         .Text;
@@ -878,7 +904,7 @@ public sealed class EditorFormTests
 
     private static void WithEditor(string original, Action<EditorForm, RichTextBox, string> test,
         Func<IDataObject?>? clipboard = null, Func<string, CancellationToken, Task<string>>? refine = null,
-        Action<string>? showError = null)
+        Action<string>? showError = null, Action<RichTextBox>? checkSpelling = null)
     {
         var path = Path.Combine(Path.GetTempPath(), $"prompt ui \u4e16\u754c {Guid.NewGuid():N}.md");
         File.WriteAllText(path, original);
@@ -887,7 +913,7 @@ public sealed class EditorFormTests
             using var form = new EditorForm(PromptDocument.Open(path),
                 new ImageAttachments(path + ".attachments"), clipboard ?? Clipboard.GetDataObject,
                 refine ?? ((_, _) => throw new InvalidOperationException("Tests must not call Copilot.")),
-                showError ?? (message => throw new InvalidOperationException(message)));
+                showError ?? (message => throw new InvalidOperationException(message)), checkSpelling);
             form.Show();
             Application.DoEvents();
             var editor = Descendants(form).OfType<RichTextBox>().Single();
