@@ -423,6 +423,8 @@ public sealed class EditorFormTests
 
     [Theory]
     [InlineData("# Heading", "Heading", true, false, "Segoe UI")]
+    [InlineData(">   Title\n> ---", "Title", true, false, "Segoe UI")]
+    [InlineData("> Title\n  ---", "Title", false, false, "Segoe UI")]
     [InlineData("**bold**", "bold", true, false, "Segoe UI")]
     [InlineData("*italic*", "italic", false, true, "Segoe UI")]
     [InlineData("***both***", "both", true, true, "Segoe UI")]
