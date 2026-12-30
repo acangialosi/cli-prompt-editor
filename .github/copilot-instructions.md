@@ -1,7 +1,7 @@
 # Copilot instructions for cli-prompt-editor
 
-These are the authoritative instructions for coding agents in this repository.
-[`AGENTS.md`](../AGENTS.md) only summarizes them.
+These are the repository-specific instructions for coding agents. The common rules in
+[`AGENTS.md`](../AGENTS.md) apply too.
 
 ## Project overview
 
@@ -64,9 +64,9 @@ publish), `security-secrets`, `security-dependencies`, and CodeQL.
   [pull request template](PULL_REQUEST_TEMPLATE.md).
 - Evaluate review findings against the code. Fix valid findings on the latest
   commit and explain rejected ones with a concrete reason.
-- Merging is not implied by an implementation request. Merge only when the
-  user or maintainer explicitly asks or authorizes it, and only after required
-  checks, reviews, and approvals pass.
+- An implementation request includes merging. Merge without a separate prompt
+  once required checks, reviews, and approvals pass, unless the user asked to
+  stop earlier or the change is privileged (see below).
 - If permissions, unavailable services, or repeated failures block completion,
   report the exact blocker and remaining work instead of claiming completion.
 
@@ -91,10 +91,17 @@ Leave such pull requests unmerged and ask the maintainer to confirm.
   checks.
 - Mock or inject refinement; tests must never start Copilot. Do not invoke real
   Copilot refinement to validate a change.
-- Do not run `scripts/Install.ps1`, and do not set or alter `COPILOT_EDITOR`,
-  `VISUAL`, or `EDITOR`.
-- Do not overwrite an installed app in `%LOCALAPPDATA%\PromptEditor`; publish to
+- On any branch other than `main`, or in a detached checkout, do not run
+  `scripts/Install.ps1`, change editor environment variables, or overwrite an
+  installed app in `%LOCALAPPDATA%\PromptEditor`. Publish validation builds to
   `artifacts\` or another repository-local folder instead.
+- Local installation is allowed only when the user explicitly requests it and
+  the checkout is on a clean `main`, up to date with `origin/main`. In that case,
+  agents may run `scripts/Install.ps1` and replace the installed app. Use
+  `-ConfigureCopilot` to change `COPILOT_EDITOR` only when the user also requests
+  Copilot configuration. Never change `VISUAL` or `EDITOR`.
+- Building, testing, publishing validation artifacts, or merging a pull request
+  must not install the app as a side effect, even on `main`.
 - Do not read real Copilot session state or conversation history
   (`%USERPROFILE%\.copilot\session-state`); use synthetic `events.jsonl`
   fixtures in temporary directories.
