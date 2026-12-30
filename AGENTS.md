@@ -26,7 +26,7 @@ These rules are the same in all of the owner's code projects. The sections below
 
 ## This repository
 
-**Merge rule:** Merge only when the owner asks.
+**Merge rule:** an implementation request includes merging; don't wait to be asked. Sensitive changes above still need confirmation.
 
 Repository-specific instructions are in
 [`.github/copilot-instructions.md`](.github/copilot-instructions.md). Read them
@@ -51,5 +51,5 @@ before making changes; the list below only summarizes them.
   workflows, Dependabot, security tooling, agent instructions, the installer,
   publishing or release logic, token-handling code, or Refine's data access
   need explicit maintainer confirmation before merging.
-- **Merging:** merge only when the user or maintainer explicitly asks or
-  authorizes it; an implementation request alone is not authorization.
+- **Merging:** an implementation request includes merging once checks and
+  review pass, except for the changes above that need confirmation.
