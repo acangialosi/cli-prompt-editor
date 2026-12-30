@@ -1,7 +1,7 @@
 # Copilot instructions for cli-prompt-editor
 
-These are the authoritative instructions for coding agents in this repository.
-[`AGENTS.md`](../AGENTS.md) only summarizes them.
+These are the repository-specific instructions for coding agents. The common rules in
+[`AGENTS.md`](../AGENTS.md) apply too.
 
 ## Project overview
 
