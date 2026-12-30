@@ -1,7 +1,7 @@
 # Copilot instructions for cli-prompt-editor
 
-These are the authoritative instructions for coding agents in this repository.
-[`AGENTS.md`](../AGENTS.md) only summarizes them.
+These are the repository-specific instructions for coding agents. The common rules in
+[`AGENTS.md`](../AGENTS.md) apply too.
 
 ## Project overview
 
@@ -64,9 +64,9 @@ publish), `security-secrets`, `security-dependencies`, and CodeQL.
   [pull request template](PULL_REQUEST_TEMPLATE.md).
 - Evaluate review findings against the code. Fix valid findings on the latest
   commit and explain rejected ones with a concrete reason.
-- Merging is not implied by an implementation request. Merge only when the
-  user or maintainer explicitly asks or authorizes it, and only after required
-  checks, reviews, and approvals pass.
+- An implementation request includes merging. Merge without a separate prompt
+  once required checks, reviews, and approvals pass, unless the user asked to
+  stop earlier or the change is privileged (see below).
 - If permissions, unavailable services, or repeated failures block completion,
   report the exact blocker and remaining work instead of claiming completion.
 
